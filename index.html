@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>محراب الذاكرين | تجربة تفاعلية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+    <style>
+      :root {
+        --gold: #d4af37;
+      }
+      body {
+        font-family: "Cairo", sans-serif;
+        background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+        color: #f3f4f6;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      .arabic-font {
+        font-family: "Amiri", serif;
+      }
+      .tap-btn {
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+
+      /* تصميم الكارت المطور */
+      .premium-card {
+        background: rgba(30, 41, 59, 0.5);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(212, 175, 55, 0.1);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .premium-card:hover {
+        border-color: var(--gold);
+        box-shadow: 0 10px 30px -10px rgba(212, 175, 55, 0.3);
+      }
+
+      /* أنيميشن عند الضغط */
+      .card-active {
+        transform: scale(0.96);
+        filter: brightness(1.2);
+      }
+
+      .tap-btn {
+        background: linear-gradient(145deg, #1e293b, #0f172a);
+        box-shadow: 4px 4px 10px #05070a, -2px -2px 10px #263243;
+        transition: all 0.1s ease;
+      }
+      .tap-btn:active {
+        box-shadow: inset 3px 3px 8px #05070a;
+        transform: scale(0.9);
+      }
+
+      /* البحث الجميل */
+      .search-glow:focus {
+        box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        border-color: var(--gold);
+      }
+
+      /* سكرول بار أنيق */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--gold);
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body class="p-4 md:p-8">
+    <header class="text-center mb-10 animate__animated animate__fadeInDown">
+      <h1
+        class="arabic-font text-5xl md:text-6xl text-[#d4af37] mb-3 drop-shadow-lg"
+      >
+        محرابُ الأذكار
+      </h1>
+      <div
+        class="h-1 w-24 bg-[#d4af37] mx-auto mb-4 rounded-full opacity-50"
+      ></div>
+
+      <div class="max-w-5xl mx-auto space-y-4">
+        <div class="relative max-w-md mx-auto">
+          <input
+            type="text"
+            id="searchInput"
+            oninput="filterCounters()"
+            placeholder="ابحث في أذكارك..."
+            class="w-full bg-slate-900/80 border border-slate-700 text-white rounded-2xl px-12 py-3 focus:outline-none search-glow transition-all text-center"
+          />
+          <i
+            data-lucide="search"
+            class="absolute left-4 top-3.5 text-gray-500 w-5 h-5"
+          ></i>
+        </div>
+
+        <div
+          class="flex flex-wrap justify-center gap-2 p-4 bg-slate-900/40 rounded-3xl border border-white/5"
+        >
+          <input
+            type="text"
+            id="newTitle"
+            placeholder="عنوان الذكر"
+            class="bg-slate-800 border-none rounded-xl px-4 py-2 w-32 focus:ring-1 ring-[#d4af37]"
+          />
+          <input
+            type="text"
+            id="newText"
+            placeholder="نص الذكر (مثلاً: سبحان الله)"
+            class="bg-slate-800 border-none rounded-xl px-4 py-2 flex-grow max-w-xs focus:ring-1 ring-[#d4af37]"
+          />
+          <input
+            type="number"
+            id="newTarget"
+            placeholder="الهدف"
+            class="bg-slate-800 border-none rounded-xl px-4 py-2 w-20 focus:ring-1 ring-[#d4af37]"
+          />
+          <button
+            onclick="addNewCounter()"
+            class="bg-[#d4af37] text-slate-900 font-bold px-6 py-2 rounded-xl hover:bg-yellow-500 transition-transform active:scale-95 flex items-center gap-2"
+          >
+            <i data-lucide="plus-circle" class="w-5 h-5"></i> إضافة
+          </button>
+        </div>
+        <p id="counterInfo" class="text-[11px] text-gray-400"></p>
+      </div>
+    </header>
+
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6 max-w-7xl mx-auto"
+      id="tasbeeh-grid"
+    ></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+      const colors = [
+        "#10b981",
+        "#3b82f6",
+        "#f59e0b",
+        "#a855f7",
+        "#ec4899",
+        "#14b8a6",
+        "#f43f5e",
+        "#6366f1",
+      ];
+
+      // الأذكار الافتراضية العشرة
+      const defaultCounters = [
+        {
+          id: 1,
+          title: "تسبيح",
+          text: "سبحان الله",
+          target: 33,
+          count: 0,
+          color: "#10b981",
+        },
+        {
+          id: 2,
+          title: "تحميد",
+          text: "الحمد لله",
+          target: 33,
+          count: 0,
+          color: "#3b82f6",
+        },
+        {
+          id: 3,
+          title: "تكبير",
+          text: "الله أكبر",
+          target: 33,
+          count: 0,
+          color: "#f59e0b",
+        },
+        {
+          id: 4,
+          title: "استغفار",
+          text: "أستغفر الله العظيم",
+          target: 100,
+          count: 0,
+          color: "#a855f7",
+        },
+        {
+          id: 5,
+          title: "حوقلة",
+          text: "لا حول ولا قوة إلا بالله",
+          target: 40,
+          count: 0,
+          color: "#ec4899",
+        },
+        {
+          id: 6,
+          title: "توحيد",
+          text: "لا إله إلا الله",
+          target: 100,
+          count: 0,
+          color: "#14b8a6",
+        },
+        {
+          id: 7,
+          title: "الصلاة على النبي",
+          text: "اللهم صلِّ وسلم على نبينا محمد",
+          target: 100,
+          count: 0,
+          color: "#f43f5e",
+        },
+        {
+          id: 8,
+          title: "تسبيح مضاعف",
+          text: "سبحان الله وبحمده",
+          target: 100,
+          count: 0,
+          color: "#06b6d4",
+        },
+        {
+          id: 9,
+          title: "الباقيات الصالحات",
+          text: "سبحان الله والحمد لله ولا إله إلا الله والله أكبر",
+          target: 33,
+          count: 0,
+          color: "#84cc16",
+        },
+        {
+          id: 10,
+          title: "طلب المغفرة",
+          text: "أستغفر الله وأتوب إليه",
+          target: 70,
+          count: 0,
+          color: "#f97316",
+        },
+      ];
+
+      let counters =
+        JSON.parse(localStorage.getItem("tasbeeh_v2")) || defaultCounters;
+
+      const clickSound = new Howl({
+        src: ["https://www.soundjay.com/buttons/sounds/button-16.mp3"],
+        volume: 0.2,
+      });
+
+      function renderGrid(data = counters) {
+        const grid = document.getElementById("tasbeeh-grid");
+        grid.innerHTML = "";
+        document.getElementById(
+          "counterInfo"
+        ).innerText = `لديك الآن ${counters.length} ذكراً (الحد الأقصى 30)`;
+
+        data.forEach((item) => {
+          const progress =
+            item.count % item.target === 0 && item.count !== 0
+              ? 100
+              : ((item.count % item.target) / item.target) * 100;
+
+          grid.innerHTML += `
+                    <div id="card-${item.id}" class="premium-card p-6 rounded-[40px] flex flex-col items-center justify-between text-center relative overflow-hidden animate__animated animate__zoomIn">
+                        <div class="w-full flex justify-between items-center mb-2">
+                            <button onclick="deleteCounter(${item.id})" class="text-slate-600 hover:text-red-400 transition-colors">
+                                <i data-lucide="x-circle" class="w-5 h-5"></i>
+                            </button>
+                            <span class="text-[10px] font-bold text-slate-500 tracking-widest uppercase">${item.title}</span>
+                            <button onclick="clearVal(${item.id})" class="text-slate-600 hover:text-yellow-500 transition-colors">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="arabic-font text-xl text-white/90 h-16 flex items-center justify-center leading-relaxed mb-2">${item.text}</div>
+                        
+                        <div id="num-${item.id}" class="text-5xl font-black mb-6 select-none" style="color: ${item.color}; text-shadow: 0 0 20px ${item.color}44">${item.count}</div>
+                        
+                        <button onmousedown="animatePress(${item.id})" onmouseup="animateRelease(${item.id})" onclick="increment(${item.id})" 
+                            class="tap-btn w-20 h-20 rounded-full flex items-center justify-center border border-white/5 relative z-10">
+                            <i data-lucide="fingerprint" style="color: ${item.color}" class="w-10 h-10"></i>
+                        </button>
+
+                        <div class="absolute bottom-0 left-0 w-full h-1.5 bg-slate-800">
+                            <div id="bar-${item.id}" class="h-full transition-all duration-500 ease-out" style="background: ${item.color}; width: ${progress}%; box-shadow: 0 0 10px ${item.color}"></div>
+                        </div>
+                    </div>
+                `;
+        });
+        lucide.createIcons();
+      }
+
+      function increment(id) {
+        const item = counters.find((c) => c.id === id);
+        item.count++;
+
+        clickSound.play();
+        if (navigator.vibrate) navigator.vibrate(30);
+
+        // تحديث الرقم وشريط التقدم فورياً للأداء
+        document.getElementById(`num-${id}`).innerText = item.count;
+        const progress =
+          item.count % item.target === 0
+            ? 100
+            : ((item.count % item.target) / item.target) * 100;
+        document.getElementById(`bar-${id}`).style.width = progress + "%";
+
+        if (item.count % item.target === 0) {
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.7 },
+            colors: [item.color, "#d4af37"],
+          });
+        }
+
+        localStorage.setItem("tasbeeh_v2", JSON.stringify(counters));
+      }
+
+      function animatePress(id) {
+        document.getElementById(`card-${id}`).classList.add("card-active");
+      }
+
+      function animateRelease(id) {
+        document.getElementById(`card-${id}`).classList.remove("card-active");
+      }
+
+      function filterCounters() {
+        const term = document.getElementById("searchInput").value.toLowerCase();
+        const filtered = counters.filter(
+          (c) =>
+            c.title.toLowerCase().includes(term) ||
+            c.text.toLowerCase().includes(term)
+        );
+        renderGrid(filtered);
+      }
+
+      function addNewCounter() {
+        if (counters.length >= 30) return alert("وصلت للحد الأقصى!");
+
+        const title = document.getElementById("newTitle").value || "ذكر جديد";
+        const text = document.getElementById("newText").value;
+        const target =
+          parseInt(document.getElementById("newTarget").value) || 100;
+
+        if (!text) return alert("يرجى كتابة نص الذكر");
+
+        counters.push({
+          id: Date.now(),
+          title: title,
+          text: text,
+          target: target,
+          count: 0,
+          color: colors[Math.floor(Math.random() * colors.length)],
+        });
+
+        saveAndRefresh();
+        document.getElementById("newText").value = "";
+      }
+
+      function clearVal(id) {
+        counters.find((c) => c.id === id).count = 0;
+        saveAndRefresh();
+      }
+
+      function deleteCounter(id) {
+        if (confirm("هل تريد حذف هذا الذكر؟")) {
+          counters = counters.filter((c) => c.id !== id);
+          saveAndRefresh();
+        }
+      }
+
+      function saveAndRefresh() {
+        localStorage.setItem("tasbeeh_v2", JSON.stringify(counters));
+        renderGrid();
+      }
+
+      renderGrid();
+    </script>
+  </body>
+</html>
